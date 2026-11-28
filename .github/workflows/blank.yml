@@ -1,0 +1,26 @@
+name: Testando PC Virtual
+
+on:
+  workflow_dispatch: # Permite rodar manualmente a partir da aba "Actions" no GitHub
+
+jobs:
+    build:
+      runs-on: ubuntu-latest
+      
+      # Permite que o Tailscale configure a rede na máquina virtual do GitHub
+      steps:
+        - name: Checkout do Repositório
+          uses: actions/checkout@v4
+
+        - name: Conectar ao Tailscale
+          uses: tailscale/github-action@v2
+          with:
+            authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+            args: --advertise-tags=tag:container --accept-routes
+
+        - name: Testar Conexão e Ver IP
+          run: |
+            echo "Conectado ao Tailscale com sucesso!"
+            tailscale status
+            ip addr show tailscale0
+            
